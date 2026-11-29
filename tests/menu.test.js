@@ -40,6 +40,7 @@ const flat = {
   rpg: cmd("rpg", "rpg"),
   nokos: cmd("nokos", "store"),
   suit: cmd("suit", "fun"),
+  dino: cmd("dino", "game"),
   rules: cmd("rules", "info")
 };
 
@@ -51,6 +52,7 @@ const categoriesMap = {
   rpg: [flat.rpg],
   store: [flat.nokos],
   fun: [flat.suit],
+  game: [flat.dino],
   info: [flat.rules]
 };
 
@@ -103,9 +105,9 @@ test("menu: kotak identitas + MAIN MENU + MENU LAINNYA + footer", async () => {
   assert.match(sections[0].title, /^👤 Good (Morning|Afternoon|Evening|Night), WA Name$/);
   assert.equal(sections[0].rows.length, 2);
   assert.equal(sections[1].title, "📂 Kategori");
-  assert.equal(sections[1].rows.length, 7);
+  assert.equal(sections[1].rows.length, 8);
   assert.deepEqual(sections[1].rows.map((r) => r.id), [
-    "ownermenu", "toolmenu", "downloadermenu", "rpgmenu", "storemenu", "funmenu", "infomenu"
+    "ownermenu", "toolmenu", "downloadermenu", "rpgmenu", "storemenu", "funmenu", "gamemenu", "infomenu"
   ]);
   assert.equal(buttons[1].name, "cta_url");
 });
@@ -135,7 +137,7 @@ test("menu: .allmenu semua kategori, tombol cuma URL", async () => {
   const text = h.sent.at(-1);
   const payload = h.payloads.at(-1);
 
-  for (const title of ["MAIN", "OWNER", "TOOL", "DOWNLOADER", "RPG", "STORE", "FUN", "INFO"]) {
+  for (const title of ["MAIN", "OWNER", "TOOL", "DOWNLOADER", "RPG", "STORE", "FUN", "GAME", "INFO"]) {
     assert.match(text, new RegExp(`\\*${title} MENU\\*`), `${title} tampil`);
   }
   assert.match(text, /Zenyn v1\.0/);
@@ -158,7 +160,7 @@ test("menu: kategori kosong tidak muncul di tombol", async () => {
 
   const rows = JSON.parse(h.payloads.at(-1).interactiveButtons[0].buttonParamsJson).sections[1].rows;
   assert.equal(rows.some((r) => r.id === "infomenu"), false, "info kosong disembunyikan");
-  assert.equal(rows.length, 6);
+  assert.equal(rows.length, 7);
 
   await h.mod.execute(h.client, message(h.pushName), [], flat, "infomenu");
   assert.match(h.sent.at(-1), /\(belum ada command\)/);

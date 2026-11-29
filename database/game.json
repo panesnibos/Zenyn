@@ -1,0 +1,131 @@
+{
+  "caklontong": [
+    { "question": "Bola apa yang bisa dimakan?", "options": ["Bola basket", "Bolu", "Bola voli", "Bola kaki"], "answer": 1 },
+    { "question": "Kunci apa yang tidak bisa membuka pintu?", "options": ["Kunci mobil", "Kunci gitar", "Kunci rumah", "Kunci inggris"], "answer": 1 },
+    { "question": "Buah apa yang paling berani?", "options": ["Apel", "Jeruk", "Pisang", "Buah naga"], "answer": 3 },
+    { "question": "Ayam apa yang bisa berenang?", "options": ["Ayam kampung", "Ayam laut", "Ayam bakar", "Ayam potong"], "answer": 1 },
+    { "question": "Ikan apa yang bisa terbang?", "options": ["Ikan hiu", "Ikan mas", "Ikan terbang", "Ikan tongkol"], "answer": 2 },
+    { "question": "Batu apa yang bisa dimakan?", "options": ["Batu akik", "Batagor", "Batu bata", "Batu apung"], "answer": 1 },
+    { "question": "Hewan apa yang paling kuat mengangkat beban dibanding tubuhnya?", "options": ["Semut", "Gajah", "Kucing", "Ayam"], "answer": 0 },
+    { "question": "Benda apa yang selalu di depan mata tapi tidak terlihat?", "options": ["Hidung", "Bayangan", "Masa depan", "Cermin"], "answer": 2 },
+    { "question": "Apa yang punya banyak gigi tapi tidak bisa menggigit?", "options": ["Buaya", "Gergaji", "Sisir", "Mulut"], "answer": 2 },
+    { "question": "Apa yang terus naik tapi tidak pernah turun?", "options": ["Lift", "Umur", "Balon", "Air"], "answer": 1 },
+    { "question": "Apa yang bisa dipegang tapi tidak bisa dilihat?", "options": ["Janji", "Angin", "Suara", "Bayangan"], "answer": 0 },
+    { "question": "Apa yang semakin diambil semakin besar?", "options": ["Api", "Air", "Lubang", "Uang"], "answer": 2 },
+    { "question": "Apa yang punya leher tanpa kepala?", "options": ["Kucing", "Botol", "Pohon", "Kursi"], "answer": 1 },
+    { "question": "Apa yang bisa terbang tanpa sayap?", "options": ["Awan", "Burung", "Pesawat", "Kupu-kupu"], "answer": 0 },
+    { "question": "Apa yang selalu basah tapi tidak pernah mandi?", "options": ["Kucing", "Buku", "Laut", "Batu"], "answer": 2 },
+    { "question": "Apa yang dipakai di kaki tapi bukan sepatu?", "options": ["Topi", "Kaos kaki", "Sarung tangan", "Kacamata"], "answer": 1 },
+    { "question": "Apa yang berwarna hijau dan bisa melompat?", "options": ["Daun", "Rumput", "Katak", "Bayam"], "answer": 2 },
+    { "question": "Apa yang punya mata tapi tidak bisa melihat?", "options": ["Jarum", "Kucing", "Kamera", "Manusia"], "answer": 0 },
+    { "question": "Apa yang bisa pecah tapi tidak bersuara?", "options": ["Gelas", "Kaca", "Hati", "Piring"], "answer": 2 },
+    { "question": "Apa yang selalu mengikuti tapi tidak bisa ditangkap?", "options": ["Angin", "Bayangan", "Suara", "Teman"], "answer": 1 }
+  ],
+  "tebakgambar": [
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/960px-Red_Apple.jpg",
+      "options": ["Pisang", "Apel", "Jeruk", "Anggur"],
+      "answer": 1
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Cavendish_banana_from_Maracaibo.jpg/960px-Cavendish_banana_from_Maracaibo.jpg",
+      "options": ["Pisang", "Semangka", "Stroberi", "Apel"],
+      "answer": 0
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Oranges_-_whole-halved-segment.jpg/960px-Oranges_-_whole-halved-segment.jpg",
+      "options": ["Anggur", "Apel", "Jeruk", "Pisang"],
+      "answer": 2
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Strawberry-10.jpg/960px-Strawberry-10.jpg",
+      "options": ["Semangka", "Jeruk", "Anggur", "Stroberi"],
+      "answer": 3
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Watermelon_3.jpg/960px-Watermelon_3.jpg",
+      "options": ["Semangka", "Pisang", "Stroberi", "Jeruk"],
+      "answer": 0
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Red_and_green_grapes_in_a_bowl_01.JPG/960px-Red_and_green_grapes_in_a_bowl_01.JPG",
+      "options": ["Apel", "Anggur", "Semangka", "Pisang"],
+      "answer": 1
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Cat_November_2010-1a.jpg/960px-Cat_November_2010-1a.jpg",
+      "options": ["Anjing", "Kelinci", "Kucing", "Kuda"],
+      "answer": 2
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/A_beagle_standing_in_a_dog_park.jpg/960px-A_beagle_standing_in_a_dog_park.jpg",
+      "options": ["Anjing", "Kucing", "Sapi", "Gajah"],
+      "answer": 0
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/African_Bush_Elephant.jpg/960px-African_Bush_Elephant.jpg",
+      "options": ["Singa", "Jerapah", "Kuda", "Gajah"],
+      "answer": 3
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Lion_%28Panthera_leo%29_male_6y.jpg/960px-Lion_%28Panthera_leo%29_male_6y.jpg",
+      "options": ["Gajah", "Singa", "Kucing", "Anjing"],
+      "answer": 1
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Giraffe-closeup-head.jpg",
+      "options": ["Kuda", "Sapi", "Jerapah", "Gajah"],
+      "answer": 2
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Oryctolagus_cuniculus_Rcdo.jpg/960px-Oryctolagus_cuniculus_Rcdo.jpg",
+      "options": ["Kelinci", "Kucing", "Ayam", "Sapi"],
+      "answer": 0
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Horse_in_field_-_geograph.org.uk_-_1132764.jpg",
+      "options": ["Sapi", "Kuda", "Jerapah", "Anjing"],
+      "answer": 1
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Cow_female_black_white.jpg/960px-Cow_female_black_white.jpg",
+      "options": ["Kuda", "Kelinci", "Sapi", "Gajah"],
+      "answer": 2
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Rooster_portrait2.jpg/960px-Rooster_portrait2.jpg",
+      "options": ["Kucing", "Ayam", "Anjing", "Kelinci"],
+      "answer": 1
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Guerciotti_with_Rolf_Elan_Wheelset.jpg",
+      "options": ["Motor", "Mobil", "Sepeda", "Pesawat"],
+      "answer": 2
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Motorcycle_parked_on_the_side_of_the_street.jpg/960px-Motorcycle_parked_on_the_side_of_the_street.jpg",
+      "options": ["Motor", "Sepeda", "Mobil", "Pesawat"],
+      "answer": 0
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Cadillac_Sedan_de_Ville_BW_2017-07-16_13-24-59.jpg/960px-Cadillac_Sedan_de_Ville_BW_2017-07-16_13-24-59.jpg",
+      "options": ["Sepeda", "Pesawat", "Motor", "Mobil"],
+      "answer": 3
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Embraer_EMB_110_in_flight_%28105091729%29.jpg/960px-Embraer_EMB_110_in_flight_%28105091729%29.jpg",
+      "options": ["Mobil", "Pesawat", "Motor", "Sepeda"],
+      "answer": 1
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Sunflower_head_2015_G1.jpg/960px-Sunflower_head_2015_G1.jpg",
+      "options": ["Bunga mawar", "Bunga matahari", "Anggur", "Jeruk"],
+      "answer": 1
+    },
+    {
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Red_rose_with_black_background.jpg/960px-Red_rose_with_black_background.jpg",
+      "options": ["Bunga matahari", "Bunga mawar", "Stroberi", "Apel"],
+      "answer": 1
+    }
+  ]
+}

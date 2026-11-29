@@ -18,6 +18,7 @@ const CAT_ALIAS = {
   rpgmenu: "rpg",
   storemenu: "store",
   funmenu: "fun",
+  gamemenu: "game",
   infomenu: "info",
   gatewaymenu: "gateway",
   bugmenu: "bug"
@@ -31,12 +32,13 @@ const CAT_TITLE = {
   rpg: "RPG",
   store: "STORE",
   fun: "FUN",
+  game: "GAME",
   info: "INFO",
   gateway: "GATEWAY",
   bug: "BUG"
 };
 
-const ORDER = ["main", "owner", "tools", "downloader", "rpg", "store", "fun", "info", "gateway", "bug"];
+const ORDER = ["main", "owner", "tools", "downloader", "rpg", "store", "fun", "game", "info", "gateway", "bug"];
 
 const OTHER_ROWS = [
   { id: "ownermenu", emoji: "🔒", title: "Owner Menu", desc: "Menampilkan owner menu" },
@@ -45,6 +47,7 @@ const OTHER_ROWS = [
   { id: "rpgmenu", emoji: "🎮", title: "RPG Menu", desc: "Menampilkan rpg menu" },
   { id: "storemenu", emoji: "🛒", title: "Store Menu", desc: "Menampilkan store menu" },
   { id: "funmenu", emoji: "🎲", title: "Fun Menu", desc: "Menampilkan fun menu" },
+  { id: "gamemenu", emoji: "🕹️", title: "Game Menu", desc: "Menampilkan game menu" },
   { id: "infomenu", emoji: "ℹ️", title: "Info Menu", desc: "Menampilkan info menu" },
   { id: "gatewaymenu", emoji: "🌐", title: "Gateway Menu", desc: "Menampilkan gateway menu" },
   { id: "bugmenu", emoji: "🐞", title: "Bug Menu", desc: "Bug/eksperimen (owner)" }
@@ -193,6 +196,7 @@ module.exports = {
     "rpgmenu",
     "storemenu",
     "funmenu",
+    "gamemenu",
     "infomenu",
     "gatewaymenu",
     "bugmenu"
