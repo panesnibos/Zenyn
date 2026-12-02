@@ -1,11 +1,14 @@
-// commands/main/tbt.js — diagnostik: apakah tombol interactive dirender di chat ini.
-// Sengaja BYPASS dmSafe (yang membuang tombol di DM) supaya yang diuji tombol aslinya.
+// commands/main/tbt.js — diagnostik tombol interactive.
+// Membandingkan dua jalur kirim:
+//   helper : lewat baileys_helper (menambah node biz>interactive>native_flow, + node bot di DM)
+//   raw    : relayMessage mentah tanpa additionalNodes (diharapkan gagal render)
 const logger = require("../../lib/logger");
+const helper = require("baileys_helper");
 const { getPrefix } = require("../../lib/prefix");
 const { isGroup } = require("../../lib/interactivepayload");
 const { select, quick } = require("../../lib/featureutil");
 
-const nativeButtons = () => [
+const buttons = () => [
   select("Pilih", [
     { title: "Tes Tombol 1", id: "tbt ok 1", description: "Balasan tombol pertama" },
     { title: "Tes Tombol 2", id: "tbt ok 2", description: "Balasan tombol kedua" }
@@ -13,13 +16,14 @@ const nativeButtons = () => [
   quick("Tes Quick", "tbt quick")
 ];
 
-// Kirim interactiveMessage mentah via relayMessage: tidak lewat dmSafe sama sekali.
-const rawSend = async (client, chat, { text, footer }) => {
+const viaHelper = (client, chat, payload) => helper.sendInteractiveMessage(client, chat, payload);
+
+const viaRaw = async (client, chat, text, footer) => {
   const { generateWAMessageFromContent } = require("@whiskeysockets/baileys");
   const content = {
     interactiveMessage: {
       body: { text },
-      nativeFlowMessage: { buttons: nativeButtons() },
+      nativeFlowMessage: { buttons: buttons() },
       contextInfo: {}
     }
   };
@@ -29,57 +33,49 @@ const rawSend = async (client, chat, { text, footer }) => {
   return full.key.id;
 };
 
+const attempt = async (fn) => {
+  try {
+    const out = await fn();
+    return out ? "berhasil" : "dipanggil";
+  } catch (err) {
+    logger.warn(`tbt: ${err.message}`);
+    return `GAGAL: ${err.message}`;
+  }
+};
+
 const execute = async (client, message, args) => {
   const chat = message.key.remoteJid;
   const p = getPrefix(message);
   const group = isGroup(chat);
   const action = String(args[0] || "").toLowerCase();
 
-  // Balasan tombol: id "tbt ok 1" -> command tbt, args ["ok","1"]
+  // Balasan tombol: id "tbt ok 1" -> args ["ok","1"]
   if (action === "ok" || action === "quick") {
     return client.sendMessage(chat, {
-      text: `✅ *TOMBOL DIKIRIM BALIK*\n\nYang masuk: ${[action, ...args.slice(1)].join(" ")}\nChat: ${group ? "GRUP" : "PRIVATE"}\n\nBerarti chat ini mendukung interactive response.`
+      text: `✅ *TOMBOL DIKIRIM BALIK*\n\nYang masuk: ${[action, ...args.slice(1)].join(" ")}\nChat: ${group ? "GRUP" : "PRIVATE"}`
     }, { quoted: message });
   }
 
-  let raw = "tidak dicoba";
-  try {
-    const id = await rawSend(client, chat, {
-      text: "🧪 *TES TOMBOL (raw)*\n\nPesan ini dikirim tanpa dmSafe. Kalau tombol muncul di bawah, chat ini merender interactive.",
-      footer: `Fallback ketik: ${p}tbt ok 1`
-    });
-    raw = `terkirim raw (id ${id})`;
-  } catch (err) {
-    raw = `GAGAL: ${err.message}`;
-    logger.warn(`tbt: raw ${err.message}`);
-  }
+  const footer = `Fallback ketik: ${p}tbt ok 1`;
+  const body = "🧪 *TES TOMBOL — jalur helper*\n\nPesan ini lewat baileys_helper. Tombol harus muncul di bawah.";
+  const helperResult = await attempt(() => viaHelper(client, chat, { text: body, footer, interactiveButtons: buttons() }));
 
-  let patched = "tidak dicoba";
-  if (action === "both") {
-    try {
-      await client.sendInteractiveMessage(chat, { text: "🧪 Tes jalur normal (dmSafe)", interactiveButtons: nativeButtons() });
-      patched = "dipanggil";
-    } catch (err) {
-      patched = `GAGAL: ${err.message}`;
-    }
+  let rawResult = "dilewati";
+  if (action === "raw" || action === "both") {
+    rawResult = await attempt(() => viaRaw(client, chat, "🧪 *TES TOMBOL — jalur raw*\n\nTanpa additionalNodes. Bandingkan dengan pesan sebelumnya.", footer));
   }
 
   const lines = [
-    "🧪 *TES TOMBOL*",
+    "🧪 *HASIL TES TOMBOL*",
     "",
     `Chat    : ${group ? "GRUP" : "PRIVATE"}`,
     `JID     : ${chat}`,
-    `Raw     : ${raw}`
-  ];
-  if (action === "both") lines.push(`Normal  : ${patched}`);
-  lines.push(
+    `Helper  : ${helperResult}`,
+    `Raw     : ${rawResult}`,
     "",
-    "Cara baca:",
-    "• Kalau tombol muncul di pesan di atas → chat ini render interactive.",
-    "• Kalau pesan di atas terkirim tapi tanpa tombol → WA membuangnya (kasus DM).",
-    `• Tekan tombolnya, atau ketik ${p}tbt ok 1 untuk cek balasan.`
-  );
-
+    "Pesan pertama (helper) tombolnya harus tampil.",
+    `Tekan tombolnya, atau ketik ${p}tbt ok 1.`
+  ];
   await client.sendMessage(chat, { text: lines.join("\n") }, { quoted: message });
   return true;
 };
@@ -88,7 +84,7 @@ module.exports = {
   name: "tbt",
   command: ["tbt"],
   category: "main",
-  description: "Tes apakah tombol interactive tampil di chat ini (raw, bypass dmSafe)",
+  description: "Tes tombol interactive: jalur helper vs raw (grup & private)",
   visible: true,
   execute
 };
