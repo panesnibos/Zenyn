@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node launcher.js",
     "bot": "node index.js",
-    "dev": "node index.js"
+    "dev": "node index.js",
+    "postinstall": "node scripts/patch-baileys-status.js"
   },
   "dependencies": {
     "@distube/ytdl-core": "^5.2.0",
