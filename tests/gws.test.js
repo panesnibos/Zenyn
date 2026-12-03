@@ -70,7 +70,17 @@ const fixture = () => {
     }),
     usageSinceMidnight: async () => ({
       totals: { requests: 3, prompt_tokens: 100, completion_tokens: 20, errors: 1 },
-      clients: [{ client: "nesk", requests: 2, prompt_tokens: 80, completion_tokens: 10, errors: 1 }]
+      clients: [
+        { client: "nesk", requests: 2, prompt_tokens: 80, completion_tokens: 10, errors: 1 },
+        { client: "zenyn", requests: 1, prompt_tokens: 15, completion_tokens: 15, errors: 0 }
+      ]
+    }),
+    modelsAll: async () => ({
+      models: [
+        { model: "prem/deepseek-v4.1-flash", tokens: 900, requests: 9, errors: 1, upstreams: { freeai: 900 } },
+        { model: "deepseek-v4.1-flash", tokens: 100, requests: 2, errors: 0, upstreams: { darusgw: 100 } },
+        { model: "gpt-6-luna", tokens: 50, requests: 1, errors: 0, upstreams: { darusgw: 50 } }
+      ]
     }),
     errors: async () => ({ errors: [{ ts: "2026-11-23T11:54:04.785Z", client: "nesk", status: 502, attempts: 2 }] }),
     publicUrl: () => "https://llm-gw.tailb717d3.ts.net/v1",
@@ -108,6 +118,18 @@ test("gws model: nama bersih, urut token, ada upstream", async () => {
   const first = text.indexOf("deepseek-v4.1-flash");
   const second = text.indexOf("gpt-6-luna");
   assert.ok(first < second, "urut token terbesar dulu");
+});
+
+test("gws 9r: total harian gabungan key + key harian + model kumulatif urut terbesar", async () => {
+  const { cmd, client, sent } = fixture();
+  await cmd.execute(client, msg(), ["9r"], {}, "gws");
+  const text = sent.at(-1);
+  assert.match(text, /GATEWAY 9R/);
+  assert.match(text, /Total hari ini\*: 120 token/);
+  assert.match(text, /Per key hari ini/);
+  assert.ok(text.indexOf("*nesk*") < text.indexOf("*zenyn*"), "key diurut token terbesar dulu");
+  assert.match(text, /Per model\/combo kumulatif\*: 1,1K token/);
+  assert.ok(text.indexOf("*deepseek-v4.1-flash*") < text.indexOf("*gpt-6-luna*"), "model diurut kumulatif terbesar dulu");
 });
 
 test("gws usage: total + per key, reset 00:00 WIB", async () => {

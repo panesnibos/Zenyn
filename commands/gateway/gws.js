@@ -26,6 +26,7 @@ const overview = async (p) => {
     `• Hari ini: ${gw.num(s.today?.requests)} req · ${gw.short(s.today?.tokens)} token · ${gw.num(s.today?.errors)} err`,
     "",
     "*Subcommand*",
+    `• ${p}gws 9r — total harian per key + model kumulatif`,
     `• ${p}gws model — daftar model (kumulatif)`,
     `• ${p}gws usage — pemakaian per key (reset 00:00 WIB)`,
     `• ${p}gws logs — error terakhir`,
@@ -46,6 +47,36 @@ const modelText = async () => {
     `${gw.num(merged.length)} model · ${gw.short(total)} token`,
     "",
     ...lines
+  ].join("\n");
+};
+
+const nineRText = async () => {
+  const [u, { models }] = await Promise.all([gw.usageSinceMidnight(), gw.modelsAll()]);
+  const t = u.totals || {};
+  const totalTok = Number(t.prompt_tokens || 0) + Number(t.completion_tokens || 0);
+  const clients = (u.clients || []).map((c) => ({
+    ...c,
+    tokens: Number(c.prompt_tokens || 0) + Number(c.completion_tokens || 0)
+  }));
+  const keys = clients.sort((a, b) => b.tokens - a.tokens).map((c) =>
+    `• *${c.client}* — ${gw.num(c.requests)} req · ${gw.short(c.tokens)} tok · ${gw.num(c.errors)} err`
+  );
+  const merged = gw.mergeModels(models);
+  const modelTotal = merged.reduce((sum, m) => sum + m.tokens, 0);
+  const modelRows = merged.map((m, i) =>
+    `${i + 1}. *${m.model}* — ${gw.short(m.tokens)} tok`
+  );
+  return [
+    "🌐 *GATEWAY 9R*",
+    "_Total dan per key reset 00:00 WIB · model/combo kumulatif_",
+    "",
+    `*Total hari ini*: ${gw.short(totalTok)} token · ${gw.num(t.requests)} req · ${gw.num(t.errors)} err`,
+    "",
+    "*Per key hari ini*",
+    ...(keys.length ? keys : ["(belum ada pemakaian)"]),
+    "",
+    `*Per model/combo kumulatif*: ${gw.short(modelTotal)} token`,
+    ...(modelRows.length ? modelRows : ["(belum ada pemakaian)"])
   ].join("\n");
 };
 
@@ -124,6 +155,7 @@ const execute = async (client, message, args) => {
     model: async () => sendText(client, message, await modelText()),
     models: async () => sendText(client, message, await modelText()),
     usage: async () => sendText(client, message, await usageText()),
+    "9r": async () => sendText(client, message, await nineRText()),
     use: async () => sendText(client, message, await usageText()),
     logs: async () => sendText(client, message, await logsText()),
     log: async () => sendText(client, message, await logsText()),
@@ -147,7 +179,7 @@ module.exports = {
   visible: true,
   limit: 1,
   description: "Info gateway LLM: model, usage, logs, link API",
-  subcommands: ["model", "usage", "logs", "api"],
+  subcommands: ["9r", "model", "usage", "logs", "api"],
   execute: guarded("gws", execute),
-  _internal: { overview, modelText, usageText, logsText, apiText, dur, wibTime }
+  _internal: { overview, modelText, nineRText, usageText, logsText, apiText, dur, wibTime }
 };
