@@ -88,6 +88,7 @@ test("tools: jalur bantuan/validasi tidak menagih limit (return false)", async (
     ["ai.js", [], "AI CHAT"],
     ["ai.js", ["img"], "Format"],
     ["brat.js", [], "Format"],
+    ["bratvid.js", [], "Format"],
     ["cuaca.js", [], "Format"],
     ["gempa.js", ["help"], "INFO GEMPA"],
     ["iqc.js", [], "FAKE QUOTE"],
@@ -136,7 +137,7 @@ test("tools: jalur sukses tetap truthy / { limitCost }", async () => {
 });
 
 test("tools: setiap command tools punya jalan pulang 'return false' (regresi)", () => {
-  const files = ["ai", "brat", "cuaca", "gempa", "iqc", "pin", "qr", "smeme", "toimg", "tovn", "translate", "ytsummarize", "agedetect"];
+  const files = ["ai", "brat", "bratvid", "cuaca", "gempa", "iqc", "pin", "qr", "smeme", "toimg", "tovn", "translate", "ytsummarize", "agedetect"];
   for (const name of files) {
     const src = fs.readFileSync(path.join(root, `commands/tools/${name}.js`), "utf8");
     assert.ok(/return false;/.test(src), `${name}: tidak ada return false`);

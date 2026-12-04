@@ -42,7 +42,7 @@ const execute = async (client, message, args) => {
     if (!text) {
       await client.sendMessage(
         sender,
-        { text: "❌ Format: *.brat <teks>*\nBisa juga reply pesan teks lalu ketik *.brat*" },
+        { text: "❌ Format: *.brat <teks>*\nEmoji Unicode bisa langsung dipakai. Bisa juga reply pesan teks lalu ketik *.brat*" },
         { quoted: message }
       );
       return false;
