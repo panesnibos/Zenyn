@@ -2,6 +2,7 @@
 const { getPrefix } = require("../../lib/prefix");
 const { guarded } = require("../../lib/featureutil");
 const gw = require("../../lib/gwapi");
+const ninerouter = require("../../lib/ninerouter");
 
 const CHUNK = 3500;
 const clip = (text) => (text.length > CHUNK ? text.slice(0, CHUNK - 20) + "\n…(dipotong)" : text);
@@ -26,7 +27,7 @@ const overview = async (p) => {
     `• Hari ini: ${gw.num(s.today?.requests)} req · ${gw.short(s.today?.tokens)} token · ${gw.num(s.today?.errors)} err`,
     "",
     "*Subcommand*",
-    `• ${p}gws 9r — total harian per key + model kumulatif`,
+    `• ${p}gws 9r — usage 9Router: total harian per key + model kumulatif`,
     `• ${p}gws model — daftar model (kumulatif)`,
     `• ${p}gws usage — pemakaian per key (reset 00:00 WIB)`,
     `• ${p}gws logs — error terakhir`,
@@ -50,33 +51,25 @@ const modelText = async () => {
   ].join("\n");
 };
 
-const nineRText = async () => {
-  const [u, { models }] = await Promise.all([gw.usageSinceMidnight(), gw.modelsAll()]);
-  const t = u.totals || {};
-  const totalTok = Number(t.prompt_tokens || 0) + Number(t.completion_tokens || 0);
-  const clients = (u.clients || []).map((c) => ({
-    ...c,
-    tokens: Number(c.prompt_tokens || 0) + Number(c.completion_tokens || 0)
-  }));
-  const keys = clients.sort((a, b) => b.tokens - a.tokens).map((c) =>
-    `• *${c.client}* — ${gw.num(c.requests)} req · ${gw.short(c.tokens)} tok · ${gw.num(c.errors)} err`
+const nineRText = async (stats) => {
+  const usage = stats;
+  const keys = usage.keys.map((item) =>
+    `• *${item.name}* — ${gw.num(item.requests)} req · ${gw.short(item.tokens)} tok`
   );
-  const merged = gw.mergeModels(models);
-  const modelTotal = merged.reduce((sum, m) => sum + m.tokens, 0);
-  const modelRows = merged.map((m, i) =>
-    `${i + 1}. *${m.model}* — ${gw.short(m.tokens)} tok`
+  const models = usage.models.map((item, i) =>
+    `${i + 1}. *${item.kind === "combo" ? "Combo" : "Model"}: ${item.model}* — ${gw.short(item.tokens)} tok`
   );
   return [
-    "🌐 *GATEWAY 9R*",
-    "_Total dan per key reset 00:00 WIB · model/combo kumulatif_",
+    "🌐 *9ROUTER USAGE*",
+    `_Sumber: 9Router VPS · harian ${usage.date} WIB · kumulatif model/combo_`,
     "",
-    `*Total hari ini*: ${gw.short(totalTok)} token · ${gw.num(t.requests)} req · ${gw.num(t.errors)} err`,
+    `*Total hari ini*: ${gw.short(usage.total.tokens)} token · ${gw.num(usage.total.requests)} req`,
     "",
-    "*Per key hari ini*",
+    "*Per API key hari ini*",
     ...(keys.length ? keys : ["(belum ada pemakaian)"]),
     "",
-    `*Per model/combo kumulatif*: ${gw.short(modelTotal)} token`,
-    ...(modelRows.length ? modelRows : ["(belum ada pemakaian)"])
+    `*Per model/combo kumulatif*: ${gw.short(usage.models.reduce((sum, item) => sum + item.tokens, 0))} token`,
+    ...(models.length ? models : ["(belum ada pemakaian)"])
   ].join("\n");
 };
 
@@ -155,7 +148,7 @@ const execute = async (client, message, args) => {
     model: async () => sendText(client, message, await modelText()),
     models: async () => sendText(client, message, await modelText()),
     usage: async () => sendText(client, message, await usageText()),
-    "9r": async () => sendText(client, message, await nineRText()),
+    "9r": async () => sendText(client, message, await nineRText(ninerouter.usage())),
     use: async () => sendText(client, message, await usageText()),
     logs: async () => sendText(client, message, await logsText()),
     log: async () => sendText(client, message, await logsText()),

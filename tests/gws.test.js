@@ -89,7 +89,19 @@ const fixture = () => {
   const cmd = loadMocked("commands/gateway/gws.js", {
     "../../lib/prefix": { getPrefix: () => "." },
     "../../lib/featureutil": { guarded: (_n, fn) => fn },
-    "../../lib/gwapi": api
+    "../../lib/gwapi": api,
+    "../../lib/ninerouter": { usage: () => ({
+      date: "2026-12-03",
+      total: { requests: 3, prompt: 100, completion: 20, tokens: 120 },
+      keys: [
+        { name: "key-A", requests: 2, tokens: 90 },
+        { name: "key-B", requests: 1, tokens: 30 }
+      ],
+      models: [
+        { kind: "combo", model: "combo-a", tokens: 1000 },
+        { kind: "model", model: "combo-b", tokens: 50 }
+      ]
+    }) }
   });
   return { cmd, client, sent };
 };
@@ -124,12 +136,12 @@ test("gws 9r: total harian gabungan key + key harian + model kumulatif urut terb
   const { cmd, client, sent } = fixture();
   await cmd.execute(client, msg(), ["9r"], {}, "gws");
   const text = sent.at(-1);
-  assert.match(text, /GATEWAY 9R/);
+  assert.match(text, /9ROUTER USAGE/);
   assert.match(text, /Total hari ini\*: 120 token/);
-  assert.match(text, /Per key hari ini/);
-  assert.ok(text.indexOf("*nesk*") < text.indexOf("*zenyn*"), "key diurut token terbesar dulu");
+  assert.match(text, /Per API key hari ini/);
+  assert.ok(text.indexOf("*key-A*") < text.indexOf("*key-B*"), "key diurut token terbesar dulu");
   assert.match(text, /Per model\/combo kumulatif\*: 1,1K token/);
-  assert.ok(text.indexOf("*deepseek-v4.1-flash*") < text.indexOf("*gpt-6-luna*"), "model diurut kumulatif terbesar dulu");
+  assert.ok(text.indexOf("*Combo: combo-a*") < text.indexOf("*Model: combo-b*"), "items diurut kumulatif terbesar dulu");
 });
 
 test("gws usage: total + per key, reset 00:00 WIB", async () => {
