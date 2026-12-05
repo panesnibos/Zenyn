@@ -4,9 +4,9 @@ const { renderBratFrames, MAX_TEXT } = require("../../lib/brat");
 
 const MAX_STICKER_BYTES = 100 * 1024;
 const LADDER = [
-  { size: 256, fps: 6, quality: 50, frames: 10 },
-  { size: 224, fps: 5, quality: 40, frames: 8 },
-  { size: 192, fps: 4, quality: 30, frames: 6 }
+  { size: 256, fps: 4, quality: 50, frames: 12 },
+  { size: 224, fps: 4, quality: 40, frames: 10 },
+  { size: 192, fps: 4, quality: 30, frames: 8 }
 ];
 
 const quotedText = (message) => {

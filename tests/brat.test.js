@@ -37,7 +37,7 @@ test("brat renderer: blank and over-limit text rejected", async () => {
   await assert.rejects(renderBrat("x".repeat(MAX_TEXT + 1)), /Teks maksimal/);
 });
 
-test("brat frames: validates count and returns valid PNGs", async () => {
+test("brat frames: types text on, then hold final readable frame", async () => {
   const frames = await renderBratFrames("😭 test 🔥", 6);
   assert.equal(frames.length, 6);
   for (const frame of frames) {
@@ -45,6 +45,11 @@ test("brat frames: validates count and returns valid PNGs", async () => {
     assert.equal(meta.width, 512);
     assert.equal(meta.height, 512);
   }
+  const firstPixels = await sharp(frames[0]).raw().toBuffer();
+  const lastPixels = await sharp(frames.at(-1)).raw().toBuffer();
+  assert.notDeepEqual(firstPixels, lastPixels, "frame pertama mulai mengetik, frame akhir menampilkan teks lengkap");
+  assert.deepEqual(frames.at(-1), frames.at(-2), "teks lengkap ditahan agar sempat dibaca");
+  assert.deepEqual(frames.at(-1), frames.at(-3), "bagian akhir loop menahan teks lengkap beberapa frame");
   await assert.rejects(renderBratFrames("x", 1), /Jumlah frame/);
 });
 
