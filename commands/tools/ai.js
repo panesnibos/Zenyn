@@ -131,7 +131,7 @@ const execute = async (client, message, args) => {
     if (!ai.isConfigured()) {
       await client.sendMessage(
         sender,
-        { text: "❌ AI belum dikonfigurasi. Owner harus mengisi GEMINI_API_KEY atau AGENT_API_KEY (router)." },
+        { text: "❌ AI belum dikonfigurasi. Owner harus mengisi GEMINI_API_KEY." },
         { quoted: message }
       );
       return false;
