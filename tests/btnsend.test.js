@@ -1,44 +1,63 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { sendInteractive } = require("../lib/btnsend");
+const { sendInteractive, collect } = require("../lib/btnsend");
 
-const buttons = [
-  {
-    name: "single_select",
-    buttonParamsJson: JSON.stringify({ title: "Pilih", sections: [{ title: "Pilih", rows: [{ title: "A", id: "tbt ok 1" }] }] })
-  }
-];
+const select = {
+  name: "single_select",
+  buttonParamsJson: JSON.stringify({
+    title: "Pilih",
+    sections: [{ title: "Pilih", rows: [{ title: "A", id: "tbt ok 1" }, { title: "B", description: "kedua", id: "tbt ok 2" }] }]
+  })
+};
+const quick = { name: "quick_reply", buttonParamsJson: JSON.stringify({ display_text: "Tes Quick", id: "tbt quick" }) };
+const cta = { name: "cta_url", buttonParamsJson: JSON.stringify({ display_text: "Join", url: "https://x.test" }) };
 
 const mockClient = () => ({
   user: { id: "628000000000:1@s.whatsapp.net" },
-  relayed: null,
+  relays: [],
   async relayMessage(jid, msg, opts) {
-    this.relayed = { jid, msg, opts };
-    return { key: { id: "m1" } };
+    this.relays.push({ jid, msg, opts });
+    return { key: { id: `m${this.relays.length}` } };
   }
 });
 
-test("DM: interactiveMessage dibungkus viewOnceMessage + messageContextInfo", async () => {
-  const client = mockClient();
-  await sendInteractive(client, "628123@s.whatsapp.net", { text: "halo", footer: "f", interactiveButtons: buttons, mentions: ["628123@s.whatsapp.net"] });
-
-  const inner = client.relayed.msg.viewOnceMessage?.message;
-  assert.ok(inner, "harus lewat viewOnceMessage");
-  assert.ok(inner.messageContextInfo, "messageContextInfo harus di dalam wrapper");
-  assert.equal(inner.interactiveMessage.body.text, "halo");
-  assert.equal(inner.interactiveMessage.footer.text, "f");
-  assert.equal(inner.interactiveMessage.nativeFlowMessage.buttons.length, 1);
-  assert.deepEqual(inner.interactiveMessage.contextInfo.mentionedJid, ["628123@s.whatsapp.net"]);
+test("collect: pisahkan quick, single_select, dan cta", () => {
+  const out = collect({ interactiveButtons: [select, quick, cta] });
+  assert.equal(out.lists.length, 1);
+  assert.deepEqual(out.quick, [{ buttonId: "tbt quick", buttonText: "Tes Quick" }]);
+  assert.equal(out.flows.length, 1);
 });
 
-test("DM: node biz + bot; grup: hanya biz", async () => {
-  const dm = mockClient();
-  await sendInteractive(dm, "628123@s.whatsapp.net", { text: "x", interactiveButtons: buttons });
-  assert.deepEqual(dm.relayed.opts.additionalNodes.map((n) => n.tag), ["biz", "bot"]);
+test("DM: single_select jadi listMessage klasik, quick_reply jadi buttonsMessage", async () => {
+  const client = mockClient();
+  await sendInteractive(client, "628123@s.whatsapp.net", { text: "halo", footer: "f", interactiveButtons: [select, quick] });
 
-  const group = mockClient();
-  await sendInteractive(group, "120363@g.us", { text: "x", interactiveButtons: buttons });
-  assert.deepEqual(group.relayed.opts.additionalNodes.map((n) => n.tag), ["biz"]);
+  assert.equal(client.relays.length, 2);
+  const [list, buttons] = client.relays;
+
+  assert.ok(list.msg.listMessage, "pesan pertama harus listMessage klasik");
+  assert.equal(list.msg.listMessage.sections[0].rows[1].rowId, "tbt ok 2");
+  assert.deepEqual(list.opts.additionalNodes.map((n) => n.tag), ["biz", "bot"]);
+  assert.equal(list.opts.additionalNodes[0].content[0].tag, "list");
+
+  assert.ok(buttons.msg.buttonsMessage, "pesan kedua harus buttonsMessage klasik");
+  assert.equal(buttons.msg.buttonsMessage.buttons[0].buttonId, "tbt quick");
+  assert.equal(buttons.msg.buttonsMessage.footerText, "f");
+  assert.ok(!buttons.msg.viewOnceMessage, "klasik tidak pakai viewOnce");
+  assert.deepEqual(buttons.opts.additionalNodes.map((n) => n.tag), ["biz", "bot"]);
+});
+
+test("grup: tanpa node bot", async () => {
+  const client = mockClient();
+  await sendInteractive(client, "120363@g.us", { text: "x", interactiveButtons: [quick] });
+  assert.deepEqual(client.relays[0].opts.additionalNodes.map((n) => n.tag), ["biz"]);
+});
+
+test("cta_url saja: jatuh ke native flow (viewOnceMessage) sebagai cadangan", async () => {
+  const client = mockClient();
+  await sendInteractive(client, "628123@s.whatsapp.net", { text: "x", interactiveButtons: [cta] });
+  const inner = client.relays[0].msg.viewOnceMessage?.message;
+  assert.ok(inner?.interactiveMessage?.nativeFlowMessage?.buttons.length);
 });
 
 test("tanpa tombol: ditolak", async () => {
