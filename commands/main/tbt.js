@@ -1,9 +1,9 @@
 // commands/main/tbt.js — diagnostik tombol interactive.
 // Membandingkan dua jalur kirim:
-//   helper : lewat baileys_helper (menambah node biz>interactive>native_flow, + node bot di DM)
-//   raw    : relayMessage mentah tanpa additionalNodes (diharapkan gagal render)
+//   wrapper : lewat lib/btnsend (viewOnceMessage + messageContextInfo, node biz, + bot di DM)
+//   raw     : relayMessage mentah tanpa additionalNodes (diharapkan gagal render)
 const logger = require("../../lib/logger");
-const helper = require("baileys_helper");
+const btnsend = require("../../lib/btnsend");
 const { getPrefix } = require("../../lib/prefix");
 const { isGroup } = require("../../lib/interactivepayload");
 const { select, quick } = require("../../lib/featureutil");
@@ -16,7 +16,7 @@ const buttons = () => [
   quick("Tes Quick", "tbt quick")
 ];
 
-const viaHelper = (client, chat, payload) => helper.sendInteractiveMessage(client, chat, payload);
+const viaHelper = (client, chat, payload) => btnsend.sendInteractive(client, chat, payload);
 
 const viaRaw = async (client, chat, text, footer) => {
   const { generateWAMessageFromContent } = require("@whiskeysockets/baileys");
@@ -57,7 +57,7 @@ const execute = async (client, message, args) => {
   }
 
   const footer = `Fallback ketik: ${p}tbt ok 1`;
-  const body = "🧪 *TES TOMBOL — jalur helper*\n\nPesan ini lewat baileys_helper. Tombol harus muncul di bawah.";
+  const body = "🧪 *TES TOMBOL — jalur wrapper*\n\nPesan ini lewat lib/btnsend. Tombol harus muncul di bawah.";
   const helperResult = await attempt(() => viaHelper(client, chat, { text: body, footer, interactiveButtons: buttons() }));
 
   let rawResult = "dilewati";
@@ -70,10 +70,10 @@ const execute = async (client, message, args) => {
     "",
     `Chat    : ${group ? "GRUP" : "PRIVATE"}`,
     `JID     : ${chat}`,
-    `Helper  : ${helperResult}`,
+    `Wrapper : ${helperResult}`,
     `Raw     : ${rawResult}`,
     "",
-    "Pesan pertama (helper) tombolnya harus tampil.",
+    "Pesan pertama (wrapper) tombolnya harus tampil.",
     `Tekan tombolnya, atau ketik ${p}tbt ok 1.`
   ];
   await client.sendMessage(chat, { text: lines.join("\n") }, { quoted: message });
