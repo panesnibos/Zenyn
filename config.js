@@ -6,7 +6,7 @@ module.exports = {
   phoneNumber: "+6285870956410",
   owners: ["62895327668200", "6285894217616"],
   ownerContact: "62895327668200",
-  groupLink: "https://chat.whatsapp.com/CH1Nuh2aFEv5Cxb18qjZiT?s=cl&p=a&iam=2",
+  groupLink: "https://chat.whatsapp.com/Dzowk31LOy5LUX4TLxV9Kf",
   richCard: true,
   richBotJid: "867051314767696@bot",
   autoorder: {
