@@ -3,6 +3,7 @@ const { db } = require("../../lib/rpgdb");
 const { getUserId } = require("../../lib/rpgutil");
 const { getPrefix } = require("../../lib/prefix");
 const { statusOf } = require("../../lib/rpglimit");
+const config = require("../../config");
 
 const AGE_GROUPS = {
   "12": "12 tahun ke bawah",
@@ -93,7 +94,7 @@ const execute = async (client, message, args, commands, commandName) => {
       logger.cmd(`register ${uid} -> ${data.name} (${ageGroup})`);
 
       return await client.sendMessage(sender, {
-        text: `✅ *REGISTER BERHASIL*\n\n┃ Nama: *${data.name}*\n┃ Umur: *${ageGroup}*\n┃ Status: ${statusOf(user)}\n\nSelamat bermain! Ketik *${p}menu* untuk melihat fitur.\n\nhttps://chat.whatsapp.com/JjtVVD53f1HJ77gNrfMQHb`
+        text: `✅ *REGISTER BERHASIL*\n\n┃ Nama: *${data.name}*\n┃ Umur: *${ageGroup}*\n┃ Status: ${statusOf(user)}\n\nSelamat bermain! Ketik *${p}menu* untuk melihat fitur.${config.groupLink ? `\n\n${config.groupLink}` : ""}`
       }, { quoted: message });
     }
 
