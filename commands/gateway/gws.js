@@ -53,22 +53,23 @@ const modelText = async () => {
 
 const nineRText = async (stats) => {
   const usage = stats;
-  const keys = usage.keys.map((item) =>
-    `• *${item.name}* — ${gw.num(item.requests)} req · ${gw.short(item.tokens)} tok`
+  const keys = usage.keys.map((item, index) =>
+    `• *${item.name || `Key ${index + 1}`}* — ${gw.num(item.requests)} req · ${gw.short(item.tokens)} tok`
   );
-  const models = usage.models.map((item, i) =>
-    `${i + 1}. *${item.kind === "combo" ? "Combo" : "Model"}: ${item.model}* — ${gw.short(item.tokens)} tok`
+  const models = usage.models.filter((item) => item.kind === "combo").map((item, i) =>
+    `${i + 1}. *${item.model}* — ${gw.short(item.tokens)} tok`
   );
   return [
     "🌐 *9ROUTER USAGE*",
-    `_Sumber: 9Router VPS · harian ${usage.date} WIB · kumulatif model/combo_`,
+    "Endpoint: https://api.vnsgw.my.id/v1",
+    `_Sumber: 9Router VPS · harian ${usage.date} WIB · kumulatif combo_`,
     "",
     `*Total hari ini*: ${gw.short(usage.total.tokens)} token · ${gw.num(usage.total.requests)} req`,
     "",
     "*Per API key hari ini*",
     ...(keys.length ? keys : ["(belum ada pemakaian)"]),
     "",
-    `*Per model/combo kumulatif*: ${gw.short(usage.models.reduce((sum, item) => sum + item.tokens, 0))} token`,
+    `*Per combo kumulatif*: ${gw.short(usage.models.filter((item) => item.kind === "combo").reduce((sum, item) => sum + item.tokens, 0))} token`,
     ...(models.length ? models : ["(belum ada pemakaian)"])
   ].join("\n");
 };

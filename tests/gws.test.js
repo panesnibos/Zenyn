@@ -94,12 +94,13 @@ const fixture = () => {
       date: "2026-12-03",
       total: { requests: 3, prompt: 100, completion: 20, tokens: 120 },
       keys: [
-        { name: "key-A", requests: 2, tokens: 90 },
-        { name: "key-B", requests: 1, tokens: 30 }
+        { name: "llmgw-import", displayName: "llmgw-import", requests: 2, tokens: 90 },
+        { name: "demo1", displayName: "demo1", requests: 1, tokens: 30 }
       ],
       models: [
         { kind: "combo", model: "combo-a", tokens: 1000 },
-        { kind: "model", model: "combo-b", tokens: 50 }
+        { kind: "model", model: "model-only", tokens: 900 },
+        { kind: "combo", model: "combo-b", tokens: 50 }
       ]
     }) }
   });
@@ -137,11 +138,15 @@ test("gws 9r: total harian gabungan key + key harian + model kumulatif urut terb
   await cmd.execute(client, msg(), ["9r"], {}, "gws");
   const text = sent.at(-1);
   assert.match(text, /9ROUTER USAGE/);
+  assert.match(text, /Endpoint: https:\/\/api\.vnsgw\.my\.id\/v1/);
+  assert.doesNotMatch(text, /sk-[a-zA-Z0-9-]{12,}/, "tidak menampilkan API key");
   assert.match(text, /Total hari ini\*: 120 token/);
   assert.match(text, /Per API key hari ini/);
-  assert.ok(text.indexOf("*key-A*") < text.indexOf("*key-B*"), "key diurut token terbesar dulu");
-  assert.match(text, /Per model\/combo kumulatif\*: 1,1K token/);
-  assert.ok(text.indexOf("*Combo: combo-a*") < text.indexOf("*Model: combo-b*"), "items diurut kumulatif terbesar dulu");
+  assert.ok(text.indexOf("*llmgw-import*") < text.indexOf("*demo1*"), "key bernama tampil dan diurut token terbesar dulu");
+  assert.match(text, /Per combo kumulatif\*: 1,1K token/);
+  assert.ok(text.indexOf("*combo-a*") < text.indexOf("*combo-b*"), "combo diurut kumulatif terbesar dulu");
+  assert.doesNotMatch(text, /model-only/, "model di luar combo tidak ditampilkan");
+  assert.match(text, /Per combo kumulatif\*: 1,1K token/);
 });
 
 test("gws usage: total + per key, reset 00:00 WIB", async () => {
